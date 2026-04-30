@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>فجر | منصة التقييم</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Background Animation -->
+    <div class="bg-animation">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <!-- Particles -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Progress Bar -->
+    <div class="progress-container">
+        <div class="progress-bar" id="progressBar" style="width:0%"></div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Logo Section -->
+        <div class="logo-section">
+            <div class="logo-container" onclick="openLogoModal()">
+                <div class="logo-ring">
+                    <span class="logo-text" id="logoText">فجر</span>
+                </div>
+                <div class="logo-edit">تعديل اللوقو</div>
+            </div>
+        </div>
+
+        <!-- Section 1: Welcome -->
+        <div class="section active" id="section-welcome">
+            <div class="glass-card">
+                <h1 class="main-title" id="welcomeTitle">مرحباً بك في منصة فجر</h1>
+                <p class="subtitle" id="welcomeSubtitle">نحن هنا لمساعدتك في تقييم مستواك بأسلوب احترافي ومميز</p>
+
+                <div style="text-align:center;margin:40px 0">
+                    <svg width="200" height="200" viewBox="0 0 200 200" style="max-width:100%">
+                        <defs>
+                            <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#c9a227;stop-opacity:1"/>
+                                <stop offset="100%" style="stop-color:#e8d5a3;stop-opacity:1"/>
+                            </linearGradient>
+                        </defs>
+                        <circle cx="100" cy="100" r="80" fill="none" stroke="url(#grad1)" stroke-width="1" opacity="0.3">
+                            <animate attributeName="r" values="80;85;80" dur="4s" repeatCount="indefinite"/>
+                        </circle>
+                        <circle cx="100" cy="100" r="60" fill="none" stroke="url(#grad1)" stroke-width="1" opacity="0.5">
+                            <animate attributeName="r" values="60;65;60" dur="3s" repeatCount="indefinite"/>
+                        </circle>
+                        <path d="M100 40 L100 160 M40 100 L160 100" stroke="url(#grad1)" stroke-width="1" opacity="0.3">
+                            <animateTransform attributeName="transform" type="rotate" from="0 100 100" to="360 100 100" dur="20s" repeatCount="indefinite"/>
+                        </path>
+                        <circle cx="100" cy="100" r="8" fill="url(#grad1)">
+                            <animate attributeName="opacity" values="0.5;1;0.5" dur="2s" repeatCount="indefinite"/>
+                        </circle>
+                    </svg>
+                </div>
+
+                <div class="btn-group">
+                    <button type="button" class="btn btn-primary" onclick="goToForm()">
+                        <span>ابدأ الآن</span>
+                        <span>←</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 2: User Info Form -->
+        <div class="section" id="section-form">
+            <div class="glass-card">
+                <h2 class="main-title" style="font-size:1.8rem">معلوماتك</h2>
+                <p class="subtitle">أدخل بياناتك للمتابعة</p>
+
+                <form id="userForm" onsubmit="submitForm(event)">
+                    <div class="form-group">
+                        <label class="form-label">الاسم الكامل</label>
+                        <input type="text" class="form-input" id="userName" placeholder="أدخل اسمك الكامل" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">الشعبة</label>
+                        <input type="text" class="form-input" id="userClass" placeholder="مثال: شعبة 4" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">رقم الجوال</label>
+                        <input type="tel" class="form-input" id="userPhone" placeholder="05xxxxxxxx" required pattern="05[0-9]{8}">
+                    </div>
+
+                    <div class="btn-group">
+                        <button type="button" class="btn btn-secondary" onclick="goToWelcome()">رجوع</button>
+                        <button type="submit" class="btn btn-primary">المتابعة للأسئلة</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Section 3: Questions -->
+        <div class="section" id="section-questions">
+            <div class="glass-card" style="padding:30px">
+                <h2 class="main-title" style="font-size:1.6rem;margin-bottom:5px">الأسئلة</h2>
+                <p class="subtitle" style="margin-bottom:25px">أجب على الأسئلة التالية بعناية</p>
+
+                <div id="questionsContainer"></div>
+
+                <div class="btn-group" style="margin-top:30px">
+                    <button type="button" class="btn btn-secondary" onclick="goToForm()">رجوع</button>
+                    <button type="button" class="btn btn-primary" onclick="submitAnswers()" id="submitBtn">إنهاء وإرسال</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 4: Success -->
+        <div class="section" id="section-success">
+            <div class="glass-card">
+                <div class="success-container">
+                    <div class="success-icon">
+                        <div class="success-circle"></div>
+                    </div>
+                    <h2 class="main-title">تم الإرسال بنجاح!</h2>
+                    <p class="subtitle">شكراً لمشاركتك. تم حفظ إجاباتك بنجاح.</p>
+
+                    <div style="margin-top:30px;padding:20px;background:rgba(201,162,39,0.1);border-radius:16px;border:1px solid rgba(201,162,39,0.2)">
+                        <p style="color:var(--accent-light);font-weight:600;margin-bottom:10px">ملخص إجاباتك:</p>
+                        <div id="summaryContent" style="text-align:right"></div>
+                    </div>
+
+                    <div class="btn-group" style="margin-top:30px">
+                        <button type="button" class="btn btn-primary" onclick="downloadResponse()">تحميل الإجابات كصورة</button>
+                        <button type="button" class="btn btn-secondary" onclick="location.reload()">العودة للبداية</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 5: Admin Panel -->
+        <div class="section admin-panel" id="section-admin">
+            <div class="glass-card">
+                <div class="admin-header">
+                    <h2 class="admin-title">لوحة التحكم</h2>
+                    <div class="btn-group" style="margin:0">
+                        <button type="button" class="btn btn-secondary btn-small" onclick="goToConfig()">⚙️ الإعدادات</button>
+                        <button type="button" class="btn btn-secondary btn-small" onclick="exportData()">📥 تصدير</button>
+                        <button type="button" class="btn btn-danger btn-small" onclick="clearAllData()">🗑️ مسح الكل</button>
+                    </div>
+                </div>
+
+                <div id="responsesList">
+                    <div class="empty-state">
+                        <div class="empty-icon">📋</div>
+                        <p>لا توجد إجابات مسجلة بعد</p>
+                    </div>
+                </div>
+
+                <div class="btn-group" style="margin-top:30px">
+                    <button type="button" class="btn btn-secondary" onclick="goToWelcome()">العودة للرئيسية</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 6: Config -->
+        <div class="section" id="section-config">
+            <div class="glass-card">
+                <h2 class="main-title" style="font-size:1.6rem">إعدادات الأسئلة</h2>
+                <p class="subtitle">تخصيص الأسئلة والخيارات</p>
+
+                <div id="questionsConfig"></div>
+
+                <div class="btn-group" style="margin-top:30px">
+                    <button type="button" class="btn btn-secondary" onclick="goToAdmin()">رجوع</button>
+                    <button type="button" class="btn btn-primary" onclick="saveConfig()">حفظ الإعدادات</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <div class="footer-line"></div>
+            <p class="footer-text">صنع بإتقان</p>
+            <p class="footer-brand">فجر</p>
+        </div>
+    </div>
+
+    <!-- Admin Access Button -->
+    <div class="admin-access">
+        <button type="button" class="admin-btn" onclick="showAdminLogin()" title="لوحة التحكم">⚙️</button>
+    </div>
+
+    <!-- Logo Modal -->
+    <div class="modal-overlay" id="logoModal">
+        <div class="modal-content">
+            <button type="button" class="modal-close" onclick="closeLogoModal()">×</button>
+            <h3 class="modal-title">تعديل اللوقو</h3>
+
+            <div class="form-group">
+                <label class="form-label">نص اللوقو</label>
+                <input type="text" class="form-input" id="logoTextInput" value="فجر">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">أو اختر صورة</label>
+                <input type="file" class="file-input" id="logoFile" accept="image/*" onchange="handleLogoFile(event)">
+                <button type="button" class="btn btn-secondary" style="width:100%" onclick="document.getElementById('logoFile').click()">📁 اختيار صورة</button>
+                <img id="logoPreview" class="image-preview" style="display:none">
+            </div>
+
+            <div class="btn-group" style="margin-top:20px">
+                <button type="button" class="btn btn-primary" onclick="saveLogo()">حفظ</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Login Modal -->
+    <div class="modal-overlay" id="adminModal">
+        <div class="modal-content">
+            <button type="button" class="modal-close" onclick="closeAdminModal()">×</button>
+            <h3 class="modal-title">الدخول للوحة التحكم</h3>
+
+            <div class="form-group">
+                <label class="form-label">كلمة المرور</label>
+                <input type="password" class="form-input" id="adminPassword" placeholder="أدخل كلمة المرور">
+            </div>
+
+            <div class="btn-group" style="margin-top:20px">
+                <button type="button" class="btn btn-primary" onclick="checkAdminPassword()">دخول</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden Canvas for Image Generation -->
+    <canvas id="responseCanvas" style="display:none"></canvas>
+
+    <script src="config.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
