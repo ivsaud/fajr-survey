@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>فجر | إعدادات الأسئلة</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+    <div class="bg-animation">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+    <div class="particles" id="particles"></div>
+
+    <div class="container">
+        <div class="logo-section">
+            <div class="logo-container">
+                <div class="logo-ring">
+                    <span class="logo-text" id="logoText">فجر</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="glass-card">
+            <h2 class="main-title" style="font-size:1.6rem">إعدادات الأسئلة</h2>
+            <p class="subtitle">تخصيص الأسئلة والخيارات</p>
+
+            <div id="questionsConfig"></div>
+
+            <div class="btn-group" style="margin-top:30px">
+                <a href="admin.html" class="btn btn-secondary">رجوع</a>
+                <button type="button" class="btn btn-primary" onclick="saveConfig()">حفظ الإعدادات</button>
+            </div>
+        </div>
+
+        <div class="footer">
+            <div class="footer-line"></div>
+            <p class="footer-text">صنع بإتقان</p>
+            <p class="footer-brand">فجر</p>
+        </div>
+    </div>
+
+    <script src="../config.js"></script>
+    <script src="../script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            createParticles();
+            loadLogo();
+            renderConfig();
+        });
+
+        function renderConfig() {
+            const container = document.getElementById('questionsConfig');
+            container.innerHTML = '';
+
+            questions.forEach((q, index) => {
+                const div = document.createElement('div');
+                div.className = 'question-config';
+                div.id = 'config-q-' + index;
+
+                let optionsHtml = '';
+                if (q.type === 'choice') {
+                    optionsHtml = '<div class="options-config" id="options-' + index + '"><p style="color:var(--text-muted);font-size:0.85rem;margin-bottom:10px">الخيارات:</p>' +
+                        q.options.map((opt, i) => '<div class="option-config-input"><input type="text" value="' + opt + '" id="opt-' + index + '-' + i + '"><button type="button" class="btn btn-danger btn-small" onclick="removeOption(' + index + ',' + i + ')">✕</button></div>').join('') +
+                        '<button type="button" class="btn btn-secondary btn-small" onclick="addOption(' + index + ')" style="margin-top:8px">+ إضافة خيار</button></div>';
+                }
+
+                div.innerHTML = '<div class="config-row"><input type="text" class="config-input" value="' + q.text + '" placeholder="نص السؤال" id="q-text-' + index + '"><select class="config-select" id="q-type-' + index + '" onchange="toggleOptions(' + index + ')"><option value="choice" ' + (q.type === 'choice' ? 'selected' : '') + '>خيارات</option><option value="text" ' + (q.type === 'text' ? 'selected' : '') + '>كتابي</option></select><button type="button" class="btn btn-danger btn-small" onclick="removeQuestion(' + index + ')">🗑️</button></div>' + optionsHtml;
+                container.appendChild(div);
+            });
+
+            const addBtn = document.createElement('div');
+            addBtn.style.textAlign = 'center';
+            addBtn.innerHTML = '<button type="button" class="btn btn-primary" onclick="addQuestion()" style="margin-top:10px">+ إضافة سؤال جديد</button>';
+            container.appendChild(addBtn);
+        }
+
+        function toggleOptions(index) {
+            const type = document.getElementById('q-type-' + index).value;
+            const configDiv = document.getElementById('config-q-' + index);
+            let optionsDiv = configDiv.querySelector('.options-config');
+            if (type === 'choice') {
+                if (!optionsDiv) {
+                    optionsDiv = document.createElement('div');
+                    optionsDiv.className = 'options-config';
+                    optionsDiv.id = 'options-' + index;
+                    optionsDiv.innerHTML = '<p style="color:var(--text-muted);font-size:0.85rem;margin-bottom:10px">الخيارات:</p><button type="button" class="btn btn-secondary btn-small" onclick="addOption(' + index + ')" style="margin-top:8px">+ إضافة خيار</button>';
+                    configDiv.appendChild(optionsDiv);
+                }
+            } else {
+                if (optionsDiv) optionsDiv.remove();
+            }
+        }
+
+        function addOption(qIndex) {
+            const optionsDiv = document.getElementById('options-' + qIndex);
+            const optionCount = optionsDiv.querySelectorAll('.option-config-input').length;
+            const div = document.createElement('div');
+            div.className = 'option-config-input';
+            div.innerHTML = '<input type="text" placeholder="خيار جديد" id="opt-' + qIndex + '-' + optionCount + '"><button type="button" class="btn btn-danger btn-small" onclick="this.parentElement.remove()">✕</button>';
+            const addBtn = optionsDiv.querySelector('button:last-child');
+            optionsDiv.insertBefore(div, addBtn);
+        }
+
+        function removeOption(qIndex, optIndex) {
+            const optionsDiv = document.getElementById('options-' + qIndex);
+            const inputs = optionsDiv.querySelectorAll('.option-config-input');
+            if (inputs[optIndex]) inputs[optIndex].remove();
+        }
+
+        function removeQuestion(index) {
+            if (!confirm('هل أنت متأكد من حذف هذا السؤال؟')) return;
+            questions.splice(index, 1);
+            renderConfig();
+        }
+
+        function addQuestion() {
+            const newId = questions.length > 0 ? Math.max(...questions.map(q => q.id)) + 1 : 1;
+            questions.push({ id: newId, text: 'سؤال جديد', type: 'choice', options: ['خيار 1', 'خيار 2'] });
+            renderConfig();
+        }
+
+        function saveConfig() {
+            const newQuestions = [];
+            questions.forEach((q, index) => {
+                const text = document.getElementById('q-text-' + index).value.trim();
+                const type = document.getElementById('q-type-' + index).value;
+                let options = [];
+                if (type === 'choice') {
+                    const optionsDiv = document.getElementById('options-' + index);
+                    if (optionsDiv) {
+                        optionsDiv.querySelectorAll('.option-config-input input').forEach(input => {
+                            if (input.value.trim()) options.push(input.value.trim());
+                        });
+                    }
+                }
+                newQuestions.push({ id: q.id, text: text || 'سؤال بدون نص', type: type, options: options });
+            });
+            questions = newQuestions;
+            localStorage.setItem('fajr_questions', JSON.stringify(questions));
+            alert('تم حفظ الإعدادات بنجاح!');
+            window.location.href = 'admin.html';
+        }
+    </script>
+</body>
+</html>

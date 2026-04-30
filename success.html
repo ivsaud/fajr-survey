@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>فجر | تم الإرسال</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+    <div class="bg-animation">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+    <div class="particles" id="particles"></div>
+    <div class="progress-container">
+        <div class="progress-bar" id="progressBar" style="width:100%"></div>
+    </div>
+
+    <div class="container">
+        <div class="logo-section">
+            <div class="logo-container">
+                <div class="logo-ring">
+                    <span class="logo-text" id="logoText">فجر</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="glass-card">
+            <div class="success-container">
+                <div class="success-icon">
+                    <div class="success-circle"></div>
+                </div>
+                <h2 class="main-title">تم الإرسال بنجاح!</h2>
+                <p class="subtitle">شكراً لمشاركتك. تم حفظ إجاباتك بنجاح.</p>
+
+                <div style="margin-top:30px;padding:20px;background:rgba(201,162,39,0.1);border-radius:16px;border:1px solid rgba(201,162,39,0.2)">
+                    <p style="color:var(--accent-light);font-weight:600;margin-bottom:10px">ملخص إجاباتك:</p>
+                    <div id="summaryContent" style="text-align:right"></div>
+                </div>
+
+                <div class="btn-group" style="margin-top:30px">
+                    <button type="button" class="btn btn-primary" onclick="downloadResponse()">تحميل الإجابات كصورة</button>
+                    <a href="../index.html" class="btn btn-secondary">العودة للبداية</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <div class="footer-line"></div>
+            <p class="footer-text">صنع بإتقان</p>
+            <p class="footer-brand">فجر</p>
+        </div>
+    </div>
+
+    <canvas id="responseCanvas" style="display:none"></canvas>
+
+    <script src="../config.js"></script>
+    <script src="../script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            createParticles();
+            loadLogo();
+
+            const responseData = sessionStorage.getItem('fajr_currentResponse');
+            if (!responseData) {
+                window.location.href = '../index.html';
+                return;
+            }
+
+            const response = JSON.parse(responseData);
+            currentUser = response.user;
+            currentAnswers = response.answers;
+
+            const summary = document.getElementById('summaryContent');
+            summary.innerHTML = '<p><strong style="color:var(--accent)">الاسم:</strong> ' + response.user.name + '</p>' +
+                '<p><strong style="color:var(--accent)">الشعبة:</strong> ' + response.user.class + '</p>' +
+                '<p><strong style="color:var(--accent)">الجوال:</strong> ' + response.user.phone + '</p>' +
+                '<p><strong style="color:var(--accent)">التاريخ:</strong> ' + response.user.date + '</p>' +
+                '<hr style="border-color:var(--glass-border);margin:15px 0">' +
+                '<p style="color:var(--text-muted)">عدد الأسئلة المجابة: ' + Object.keys(response.answers).length + '</p>';
+        });
+
+        function downloadResponse() {
+            const canvas = document.getElementById('responseCanvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = 800;
+            canvas.height = 1000 + (questions.length * 80);
+
+            const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+            gradient.addColorStop(0, '#1a1a2e'); gradient.addColorStop(0.5, '#16213e'); gradient.addColorStop(1, '#0f0f1a');
+            ctx.fillStyle = gradient; ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.strokeStyle = 'rgba(201,162,39,0.3)'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(100, 100, 80, 0, Math.PI * 2); ctx.stroke();
+            ctx.beginPath(); ctx.arc(canvas.width - 100, canvas.height - 100, 60, 0, Math.PI * 2); ctx.stroke();
+
+            ctx.fillStyle = '#c9a227'; ctx.font = 'bold 48px Arial'; ctx.textAlign = 'center';
+            ctx.fillText(logoText, canvas.width / 2, 120);
+            ctx.fillStyle = '#e8d5a3'; ctx.font = '24px Arial';
+            ctx.fillText('شهادة إكمال التقييم', canvas.width / 2, 170);
+
+            ctx.strokeStyle = 'rgba(201,162,39,0.5)'; ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(200, 200); ctx.lineTo(canvas.width - 200, 200); ctx.stroke();
+
+            let y = 260;
+            ctx.textAlign = 'right'; ctx.fillStyle = '#f5f5f5'; ctx.font = 'bold 28px Arial';
+            ctx.fillText('الاسم: ' + currentUser.name, canvas.width - 80, y); y += 50;
+            ctx.fillText('الشعبة: ' + currentUser.class, canvas.width - 80, y); y += 50;
+            ctx.fillText('رقم الجوال: ' + currentUser.phone, canvas.width - 80, y); y += 50;
+            ctx.fillText('التاريخ: ' + currentUser.date, canvas.width - 80, y); y += 60;
+
+            ctx.strokeStyle = 'rgba(201,162,39,0.3)'; ctx.beginPath(); ctx.moveTo(100, y); ctx.lineTo(canvas.width - 100, y); ctx.stroke(); y += 50;
+            ctx.fillStyle = '#c9a227'; ctx.font = 'bold 26px Arial';
+            ctx.fillText('الإجابات:', canvas.width - 80, y); y += 50;
+
+            questions.forEach((q, i) => {
+                const answer = currentAnswers[q.id] || 'لم يتم الإجابة';
+                ctx.fillStyle = '#e8d5a3'; ctx.font = 'bold 20px Arial';
+                ctx.fillText((i + 1) + '. ' + q.text, canvas.width - 80, y); y += 35;
+                ctx.fillStyle = '#a0a0a0'; ctx.font = '18px Arial';
+
+                const maxWidth = canvas.width - 160;
+                const words = answer.split(' ');
+                let line = '';
+                words.forEach(word => {
+                    const testLine = line + word + ' ';
+                    const metrics = ctx.measureText(testLine);
+                    if (metrics.width > maxWidth && line !== '') {
+                        ctx.fillText(line, canvas.width - 80, y); line = word + ' '; y += 30;
+                    } else { line = testLine; }
+                });
+                ctx.fillText(line, canvas.width - 80, y); y += 50;
+            });
+
+            y += 30;
+            ctx.fillStyle = 'rgba(201,162,39,0.5)'; ctx.font = '16px Arial'; ctx.textAlign = 'center';
+            ctx.fillText('صنع من فجر', canvas.width / 2, y);
+
+            const link = document.createElement('a');
+            link.download = 'إجابات_' + currentUser.name + '_' + Date.now() + '.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+    </script>
+</body>
+</html>

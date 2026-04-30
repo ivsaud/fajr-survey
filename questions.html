@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>فجر | الأسئلة</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+    <div class="bg-animation">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+    <div class="particles" id="particles"></div>
+    <div class="progress-container">
+        <div class="progress-bar" id="progressBar" style="width:50%"></div>
+    </div>
+
+    <div class="container">
+        <div class="logo-section">
+            <div class="logo-container">
+                <div class="logo-ring">
+                    <span class="logo-text" id="logoText">فجر</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="glass-card" style="padding:30px">
+            <h2 class="main-title" style="font-size:1.6rem;margin-bottom:5px">الأسئلة</h2>
+            <p class="subtitle" style="margin-bottom:25px">أجب على الأسئلة التالية بعناية</p>
+
+            <div id="questionsContainer"></div>
+
+            <div class="btn-group" style="margin-top:30px">
+                <a href="form.html" class="btn btn-secondary">رجوع</a>
+                <button type="button" class="btn btn-primary" onclick="submitAnswers()">إنهاء وإرسال</button>
+            </div>
+        </div>
+
+        <div class="footer">
+            <div class="footer-line"></div>
+            <p class="footer-text">صنع بإتقان</p>
+            <p class="footer-brand">فجر</p>
+        </div>
+    </div>
+
+    <script src="../config.js"></script>
+    <script src="../script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            createParticles();
+            loadLogo();
+
+            // Load user from session
+            const userData = sessionStorage.getItem('fajr_currentUser');
+            if (!userData) {
+                window.location.href = 'form.html';
+                return;
+            }
+            currentUser = JSON.parse(userData);
+
+            renderQuestions();
+        });
+
+        function renderQuestions() {
+            const container = document.getElementById('questionsContainer');
+            container.innerHTML = '';
+            currentAnswers = {};
+
+            questions.forEach((q, index) => {
+                const card = document.createElement('div');
+                card.className = 'question-card';
+                card.style.animationDelay = (index * 0.1) + 's';
+
+                let optionsHtml = '';
+                if (q.type === 'choice' && q.options.length > 0) {
+                    optionsHtml = '<div class="options-grid">' + 
+                        q.options.map((opt) => {
+                            const safeOpt = opt.replace(/'/g, "\'").replace(/"/g, '&quot;');
+                            return '<div class="option-item" onclick="selectOption(' + q.id + ', '' + safeOpt + '', this)"><div class="option-radio"></div><span>' + opt + '</span></div>';
+                        }).join('') + 
+                    '</div>';
+                } else {
+                    optionsHtml = '<textarea class="form-input" style="min-height:100px;resize:vertical" placeholder="اكتب إجابتك هنا..." onchange="saveTextAnswer(' + q.id + ', this.value)"></textarea>';
+                }
+
+                card.innerHTML = '<div class="question-number">' + (index + 1) + '</div><div class="question-text">' + q.text + '</div>' + optionsHtml;
+                container.appendChild(card);
+                setTimeout(() => card.classList.add('visible'), 100);
+            });
+        }
+
+        function selectOption(questionId, value, element) {
+            const parent = element.parentElement;
+            parent.querySelectorAll('.option-item').forEach(el => el.classList.remove('selected'));
+            element.classList.add('selected');
+            currentAnswers[questionId] = value;
+            element.style.transform = 'scale(1.02)';
+            setTimeout(() => element.style.transform = '', 200);
+        }
+
+        function saveTextAnswer(questionId, value) { 
+            currentAnswers[questionId] = value.trim(); 
+        }
+
+        function submitAnswers() {
+            const unanswered = questions.filter(q => !currentAnswers[q.id] || currentAnswers[q.id].trim() === '');
+            if (unanswered.length > 0) {
+                alert('الرجاء الإجابة على جميع الأسئلة قبل الإرسال');
+                const firstUnanswered = document.querySelectorAll('.question-card')[questions.indexOf(unanswered[0])];
+                firstUnanswered.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                firstUnanswered.style.borderColor = 'rgba(220,53,69,0.5)';
+                setTimeout(() => firstUnanswered.style.borderColor = '', 2000);
+                return;
+            }
+
+            const response = { 
+                user: currentUser, 
+                answers: { ...currentAnswers }, 
+                questions: questions.map(q => ({ id: q.id, text: q.text })) 
+            };
+
+            const responses = JSON.parse(localStorage.getItem('fajr_responses') || '[]');
+            responses.push(response);
+            localStorage.setItem('fajr_responses', JSON.stringify(responses));
+
+            sessionStorage.setItem('fajr_currentResponse', JSON.stringify(response));
+            window.location.href = 'success.html';
+        }
+    </script>
+</body>
+</html>

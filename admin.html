@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>فجر | لوحة التحكم</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+    <div class="bg-animation">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+    <div class="particles" id="particles"></div>
+
+    <div class="container">
+        <div class="logo-section">
+            <div class="logo-container">
+                <div class="logo-ring">
+                    <span class="logo-text" id="logoText">فجر</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="glass-card">
+            <div class="admin-header">
+                <h2 class="admin-title">لوحة التحكم</h2>
+                <div class="btn-group" style="margin:0">
+                    <a href="config.html" class="btn btn-secondary btn-small">⚙️ الإعدادات</a>
+                    <button type="button" class="btn btn-secondary btn-small" onclick="exportData()">📥 تصدير</button>
+                    <button type="button" class="btn btn-danger btn-small" onclick="clearAllData()">🗑️ مسح الكل</button>
+                </div>
+            </div>
+
+            <div id="responsesList">
+                <div class="empty-state">
+                    <div class="empty-icon">📋</div>
+                    <p>لا توجد إجابات مسجلة بعد</p>
+                </div>
+            </div>
+
+            <div class="btn-group" style="margin-top:30px">
+                <a href="../index.html" class="btn btn-secondary">العودة للرئيسية</a>
+            </div>
+        </div>
+
+        <div class="footer">
+            <div class="footer-line"></div>
+            <p class="footer-text">صنع بإتقان</p>
+            <p class="footer-brand">فجر</p>
+        </div>
+    </div>
+
+    <canvas id="responseCanvas" style="display:none"></canvas>
+
+    <script src="../config.js"></script>
+    <script src="../script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            createParticles();
+            loadLogo();
+            renderResponses();
+        });
+
+        function renderResponses() {
+            const responses = JSON.parse(localStorage.getItem('fajr_responses') || '[]');
+            const container = document.getElementById('responsesList');
+
+            if (responses.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-icon">📋</div><p>لا توجد إجابات مسجلة بعد</p></div>';
+                return;
+            }
+
+            container.innerHTML = responses.map((resp, index) => {
+                const realIndex = responses.length - 1 - index;
+                return '<div class="response-card" onclick="toggleResponse(' + realIndex + ')">' +
+                    '<div class="response-header"><div class="response-name">' + resp.user.name + '</div><div class="response-meta">' +
+                    '<span class="response-badge">' + resp.user.class + '</span><span class="response-badge">' + resp.user.phone + '</span><span class="response-badge">' + resp.user.date + '</span></div></div>' +
+                    '<div class="response-answers" id="response-' + realIndex + '">' +
+                    resp.questions.map(q => '<div class="answer-item"><div class="answer-question">' + q.text + '</div><div class="answer-value">' + (resp.answers[q.id] || 'لم يتم الإجابة') + '</div></div>').join('') +
+                    '<div style="margin-top:15px;text-align:center"><button type="button" class="btn btn-secondary btn-small" onclick="event.stopPropagation();downloadResponseImage(' + realIndex + ')">📥 تحميل كصورة</button>' +
+                    '<button type="button" class="btn btn-danger btn-small" onclick="event.stopPropagation();deleteResponse(' + realIndex + ')">🗑️ حذف</button></div></div></div>';
+            }).join('');
+        }
+
+        function toggleResponse(index) { 
+            document.getElementById('response-' + index).classList.toggle('show'); 
+        }
+
+        function deleteResponse(index) {
+            if (!confirm('هل أنت متأكد من حذف هذه الإجابة؟')) return;
+            const responses = JSON.parse(localStorage.getItem('fajr_responses') || '[]');
+            responses.splice(index, 1);
+            localStorage.setItem('fajr_responses', JSON.stringify(responses));
+            renderResponses();
+        }
+
+        function clearAllData() {
+            if (!confirm('هل أنت متأكد من حذف جميع الإجابات؟ لا يمكن التراجع!')) return;
+            localStorage.removeItem('fajr_responses');
+            renderResponses();
+        }
+
+        function exportData() {
+            const responses = JSON.parse(localStorage.getItem('fajr_responses') || '[]');
+            if (responses.length === 0) { alert('لا توجد بيانات للتصدير'); return; }
+            const blob = new Blob([JSON.stringify(responses, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url; link.download = 'fajr_responses_' + Date.now() + '.json';
+            link.click(); URL.revokeObjectURL(url);
+        }
+
+        function downloadResponseImage(index) {
+            const responses = JSON.parse(localStorage.getItem('fajr_responses') || '[]');
+            const resp = responses[index];
+            const canvas = document.getElementById('responseCanvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = 800; canvas.height = 300 + (resp.questions.length * 100);
+
+            const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+            gradient.addColorStop(0, '#1a1a2e'); gradient.addColorStop(1, '#16213e');
+            ctx.fillStyle = gradient; ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = '#c9a227'; ctx.font = 'bold 36px Arial'; ctx.textAlign = 'center';
+            ctx.fillText(logoText, canvas.width / 2, 60);
+            ctx.fillStyle = '#e8d5a3'; ctx.font = '20px Arial';
+            ctx.fillText('إجابات المشارك', canvas.width / 2, 100);
+
+            ctx.textAlign = 'right'; ctx.fillStyle = '#f5f5f5'; ctx.font = 'bold 22px Arial';
+            let y = 160;
+            ctx.fillText('الاسم: ' + resp.user.name, canvas.width - 50, y); y += 40;
+            ctx.fillText('الشعبة: ' + resp.user.class, canvas.width - 50, y); y += 40;
+            ctx.fillText('الجوال: ' + resp.user.phone, canvas.width - 50, y); y += 60;
+
+            resp.questions.forEach((q, i) => {
+                ctx.fillStyle = '#c9a227'; ctx.font = 'bold 18px Arial';
+                ctx.fillText((i + 1) + '. ' + q.text, canvas.width - 50, y); y += 30;
+                ctx.fillStyle = '#a0a0a0'; ctx.font = '16px Arial';
+                const answer = resp.answers[q.id] || 'لم يتم الإجابة';
+                const maxWidth = canvas.width - 100;
+                const words = answer.split(' ');
+                let line = '';
+                words.forEach(word => {
+                    const testLine = line + word + ' ';
+                    const metrics = ctx.measureText(testLine);
+                    if (metrics.width > maxWidth && line !== '') {
+                        ctx.fillText(line, canvas.width - 50, y); line = word + ' '; y += 25;
+                    } else { line = testLine; }
+                });
+                ctx.fillText(line, canvas.width - 50, y); y += 40;
+            });
+
+            ctx.fillStyle = 'rgba(201,162,39,0.5)'; ctx.font = '14px Arial'; ctx.textAlign = 'center';
+            ctx.fillText('صنع من فجر', canvas.width / 2, y + 20);
+
+            const link = document.createElement('a');
+            link.download = 'إجابة_' + resp.user.name + '_' + Date.now() + '.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+    </script>
+</body>
+</html>
